@@ -65,8 +65,8 @@ jobs:
       - name: Obtain locked OpenWrt source
         run: |
           sh port/scripts/prepare.sh sources/openwrt
-          ./sources/openwrt/scripts/feeds update istore nas nas_luci helloworld
-          ./sources/openwrt/scripts/feeds install -a -p istore -p nas -p nas_luci -p helloworld
+          ./sources/openwrt/scripts/feeds update -a
+          ./sources/openwrt/scripts/feeds install -a
 
       - name: Verify sysupgrade board identities
         run: python3 scripts/test_sysupgrade_board.py
