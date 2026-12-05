@@ -1,3 +1,6 @@
+## v1.0.1
+
+自定义编译版本，集成最新 iStore 应用商店、QuickStart 与 SSR-Plus。
 ## v0.9.0-beta
 
 本版重点是 5 GHz Wi-Fi 6：在 160 MHz 频宽下，单流 20 秒实测 TCP 最高 **1766.2 Mbps**、UDP 最高 **1985.5 Mbps**。此外，LuCI 新增 MACVLAN 配置支持，IPTV 可使用运营商分配的多个组播通道。
