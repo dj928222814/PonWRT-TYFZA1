@@ -1,5 +1,5 @@
-## v1.0.2
-
+## v1.0.4
+自定义编译版本，集成最新 iStore 应用商店、QuickStart 与 SSR-Plus。
 自定义编译版本，集成最新 iStore 应用商店、QuickStart 与 SSR-Plus。
 ## v0.9.0-beta
 
