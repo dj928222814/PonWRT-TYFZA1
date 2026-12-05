@@ -20,3 +20,13 @@ test "$(git -C "$TREE" rev-parse HEAD)" = "$PIN" || {
     exit 1
 }
 git -C "$TREE" show -s --format='%H %cI %s'
+
+# 注入自定义软件源（避免重复追加）
+if ! grep -q "istoreos/istore" "$TREE/feeds.conf.default"; then
+cat << 'EOF' >> "$TREE/feeds.conf.default"
+src-git istore https://github.com/istoreos/istore.git;main
+src-git nas https://github.com/linkease/nas-packages.git;master
+src-git nas_luci https://github.com/linkease/nas-packages-luci.git;main
+src-git helloworld https://github.com/fw876/helloworld.git;master
+EOF
+fi
