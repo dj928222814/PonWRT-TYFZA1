@@ -31,7 +31,7 @@ if [ -e "$TREE/package/luci-theme-argon" ] && [ ! -L "$TREE/package/luci-theme-a
     exit 1
 fi
 ln -sfn "$ARGON" "$TREE/package/luci-theme-argon"
-./scripts/feeds update packages luci
+./scripts/feeds update packages luci istore nas nas_luci
 cp "$P/port/host-patches/190-ttyd-foreign-uv-loop.patch" feeds/packages/utils/ttyd/patches/
 ttyd_defaults="$P/port/host-patches/191-ttyd-package-defaults.patch"
 git -C feeds/packages apply --reverse --check "$ttyd_defaults" 2>/dev/null || git -C feeds/packages apply "$ttyd_defaults"
