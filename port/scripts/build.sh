@@ -32,10 +32,16 @@ if ! grep -Fq 'regulatory.db.p7s' package/firmware/wireless-regdb/Makefile; then
 fi
 make defconfig
 for package in luci-app-tyfza1-pon luci-theme-argon luci-i18n-argon-config-zh-cn luci-app-store luci-app-quickstart quickstart; do
-    grep -qx "CONFIG_PACKAGE_$package=y" .config || {
+    if ! grep -qx "CONFIG_PACKAGE_$package=y" .config; then
         echo "Required firmware package missing after defconfig: $package" >&2
+        if [ "$package" = luci-app-store ]; then
+            echo "iStore package selections after defconfig:" >&2
+            for dependency in luci-app-store luci-lib-taskd luci-lib-xterm taskd curl tar liblua libuci libuci-lua libmount libsmartcols mount-utils; do
+                grep -E "^(CONFIG_PACKAGE_${dependency}=|# CONFIG_PACKAGE_${dependency} is not set)" .config >&2 || echo "CONFIG_PACKAGE_${dependency}=<missing>" >&2
+            done
+        fi
         exit 1
-    }
+    fi
 done
 while IFS= read -r setting; do
     case "$setting" in
