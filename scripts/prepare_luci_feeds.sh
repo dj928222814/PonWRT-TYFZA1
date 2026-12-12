@@ -32,6 +32,17 @@ if [ -e "$TREE/package/luci-theme-argon" ] && [ ! -L "$TREE/package/luci-theme-a
 fi
 ln -sfn "$ARGON" "$TREE/package/luci-theme-argon"
 ./scripts/feeds update packages luci istore nas nas_luci
+# iStore only uses tar for ordinary .tar.gz backups. The BusyBox tar applet
+# provides those options and is already part of the firmware; GNU tar is
+# removed by defconfig on this target.
+istore_makefile=feeds/istore/luci/luci-app-store/Makefile
+if grep -Fq 'LUCI_DEPENDS:=+curl +tar +libuci-lua +mount-utils +luci-lib-taskd' "$istore_makefile"; then
+    sed -i 's/LUCI_DEPENDS:=+curl +tar +libuci-lua +mount-utils +luci-lib-taskd/LUCI_DEPENDS:=+curl +busybox +libuci-lua +mount-utils +luci-lib-taskd/' "$istore_makefile"
+fi
+grep -Fq 'LUCI_DEPENDS:=+curl +busybox +libuci-lua +mount-utils +luci-lib-taskd' "$istore_makefile" || {
+    echo "Unexpected iStore frontend dependencies in $istore_makefile" >&2
+    exit 1
+}
 cp "$P/port/host-patches/190-ttyd-foreign-uv-loop.patch" feeds/packages/utils/ttyd/patches/
 ttyd_defaults="$P/port/host-patches/191-ttyd-package-defaults.patch"
 git -C feeds/packages apply --reverse --check "$ttyd_defaults" 2>/dev/null || git -C feeds/packages apply "$ttyd_defaults"
