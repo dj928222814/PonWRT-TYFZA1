@@ -9,7 +9,7 @@ trap 'rm -rf "$stage"' EXIT
 repo=$stage/tyfza1-apk
 mkdir "$repo"
 (cd "$out" && sha256sum sysupgrade.bin) > "$repo/firmware.sha256"
-for feed in target base luci packages routing telephony video; do
+for feed in target base luci packages routing telephony video istore nas nas_luci; do
 	case "$feed" in
 		target) src=$tree/bin/targets/rtl9617c/generic/packages ;;
 		*) src=$tree/bin/packages/aarch64_cortex-a55/$feed ;;
@@ -24,3 +24,15 @@ for feed in target base luci packages routing telephony video; do
 	printf '/tmp/tyfza1-apk/%s/packages.adb\n' "$feed" >> "$repo/repositories.list"
 done
 tar -czf "$out/tyfza1-apk.tar.gz" -C "$stage" tyfza1-apk
+
+mkdir -p "$out/istore-quickstart-apks"
+find "$tree/bin/packages/aarch64_cortex-a55" -type f \( \
+	-name 'luci-app-store-*.apk' -o \
+	-name 'luci-lib-taskd-*.apk' -o \
+	-name 'luci-lib-xterm-*.apk' -o \
+	-name 'taskd-*.apk' -o \
+	-name 'luci-app-quickstart-*.apk' -o \
+	-name 'luci-i18n-quickstart-zh-cn-*.apk' -o \
+	-name 'quickstart-*.apk' -o \
+	-name 'quickstart-netpolicy-*.apk' \
+\) -exec cp -f {} "$out/istore-quickstart-apks/" \;
