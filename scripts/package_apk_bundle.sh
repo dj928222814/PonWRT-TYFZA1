@@ -36,18 +36,3 @@ find "$tree/bin/packages/aarch64_cortex-a55" -type f \( \
 	-name 'quickstart-*.apk' -o \
 	-name 'quickstart-netpolicy-*.apk' \
 \) -exec cp -f {} "$out/istore-quickstart-apks/" \;
-
-mkdir -p "$out/docker-apks"
-find "$tree/bin/packages/aarch64_cortex-a55" "$tree/bin/targets/rtl9617c/generic/packages" -type f \( \
-	-name 'dockerd-*.apk' -o \
-	-name 'docker-*.apk' -o \
-	-name 'containerd-*.apk' -o \
-	-name 'runc-*.apk' -o \
-	-name 'tini-*.apk' -o \
-	-name 'iptables-mod-extra-*.apk' -o \
-	-name 'luci-app-dockerman-*.apk' -o \
-	-name 'luci-i18n-dockerman-zh-cn-*.apk' -o \
-	-name 'kmod-ipt-physdev-*.apk' -o \
-	-name 'kmod-nf-ipvs-*.apk' -o \
-	-name 'kmod-ipt-extra-*.apk' \
-\) -exec cp -f {} "$out/docker-apks/" \;
