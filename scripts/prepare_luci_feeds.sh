@@ -44,8 +44,11 @@ grep -Fq 'LUCI_DEPENDS:=+curl +busybox +libuci-lua +mount-utils +luci-lib-taskd'
     exit 1
 }
 cp "$P/port/host-patches/190-ttyd-foreign-uv-loop.patch" feeds/packages/utils/ttyd/patches/
-ttyd_defaults="$P/port/host-patches/191-ttyd-package-defaults.patch"
-git -C feeds/packages apply --reverse --check "$ttyd_defaults" 2>/dev/null || git -C feeds/packages apply "$ttyd_defaults"
+for change in 191-ttyd-package-defaults.patch 194-samba4-share-defaults.patch \
+    195-openvswitch-crc32c.patch 196-batman-native-cfg80211.patch; do
+    defaults="$P/port/host-patches/$change"
+    git -C feeds/packages apply --reverse --check "$defaults" 2>/dev/null || git -C feeds/packages apply "$defaults"
+done
 sh "$P/port/scripts/apply-luci-patches.sh" "$TREE"
 printf '%s\n' "$PACKAGES" | xargs ./scripts/feeds install cgi-io luasrcdiet luci
 # Existing build trees retain .config; select the new default there as well.

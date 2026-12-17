@@ -30,6 +30,11 @@ if ! grep -Fq 'regulatory.db.p7s' package/firmware/wireless-regdb/Makefile; then
     patch -p1 --fuzz=0 < "$PORT/host-patches/110-wireless-regdb-signed.patch"
     REGDB_PATCHED=1
 fi
+if [ -x /usr/lib/llvm-18/bin/clang ] && [ -x /usr/lib/llvm-18/bin/llc ] &&
+    ! grep -q '^CONFIG_BPF_TOOLCHAIN_.*=y$' .config; then
+    sed -i '/^# CONFIG_DEVEL is not set$/d; /^CONFIG_DEVEL=/d' .config
+    printf '%s\n' CONFIG_DEVEL=y CONFIG_BPF_TOOLCHAIN_HOST=y 'CONFIG_BPF_TOOLCHAIN_HOST_PATH="/usr/lib/llvm-18"' >> .config
+fi
 make defconfig
 for package in luci-app-tyfza1-pon luci-theme-argon luci-i18n-argon-config-zh-cn luci-app-store luci-app-quickstart quickstart; do
     if ! grep -qx "CONFIG_PACKAGE_$package=y" .config; then
@@ -45,6 +50,12 @@ for package in luci-app-tyfza1-pon luci-theme-argon luci-i18n-argon-config-zh-cn
 done
 while IFS= read -r setting; do
     case "$setting" in
+        CONFIG_PACKAGE_*=m)
+            grep -qx "${setting%=m}=[ym]" .config || {
+                echo "Missing optional package after defconfig: $setting" >&2
+                exit 1
+            }
+            ;;
         CONFIG_PACKAGE_*=y|'# CONFIG_PACKAGE_'*' is not set')
             grep -qxF "$setting" .config || {
                 echo "Unexpected package selection after defconfig: $setting" >&2
